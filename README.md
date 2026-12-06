@@ -4,17 +4,31 @@
 
 
 
-A local AI-powered writing assistant built with Python,
-
-Streamlit, and Ollama.
+\*\*Better writing. Less effort.\*\*
 
 
 
-HumanWrite AI helps users improve their writing through
+A privacy-focused AI writing assistant powered by local large language models.
 
-natural rewriting, paraphrasing, grammar correction,
 
-summarization, and text expansion.
+
+!\[Version](https://img.shields.io/badge/version-4.0-black)
+
+!\[Python](https://img.shields.io/badge/Python-3776AB)
+
+!\[Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B)
+
+!\[Ollama](https://img.shields.io/badge/Ollama-000000)
+
+!\[Status](https://img.shields.io/badge/status-active-success)
+
+
+
+\## Overview
+
+
+
+HumanWrite AI is a local AI-powered writing assistant designed to improve writing clarity, readability, and fluency without requiring a paid cloud AI API.
 
 
 
@@ -22,9 +36,9 @@ summarization, and text expansion.
 
 
 
-\- AI-powered text humanization
+\- Natural text rewriting
 
-\- Paraphrasing
+\- Intelligent paraphrasing
 
 \- Grammar and spelling correction
 
@@ -36,9 +50,9 @@ summarization, and text expansion.
 
 \- Adjustable rewriting strength
 
-\- Real-time AI text generation
+\- Real-time text generation
 
-\- Multiple AI model selection
+\- Multiple AI models
 
 \- Light and dark modes
 
@@ -46,7 +60,7 @@ summarization, and text expansion.
 
 \- Text copying and downloading
 
-\- Writing and performance statistics
+\- Writing performance statistics
 
 
 
@@ -54,13 +68,13 @@ summarization, and text expansion.
 
 
 
-| Mode | Model |
+| Mode | Model | Purpose |
 
-| --- | --- |
+| --- | --- | --- |
 
-| Fast | Qwen 2.5 1.5B |
+| Fast | Qwen 2.5 1.5B | Quick everyday editing |
 
-| Quality | Qwen 2.5 3B |
+| Quality | Qwen 2.5 3B | More complex rewriting |
 
 
 
@@ -68,27 +82,47 @@ summarization, and text expansion.
 
 
 
+| Technology | Purpose |
+
+| --- | --- |
+
+| Python | Application logic |
+
+| Streamlit | Web interface |
+
+| Ollama | Local AI inference |
+
+| Qwen 2.5 | Language models |
+
+| CSS | Interface styling |
+
+| JSON | Local history storage |
+
+| Git | Version control |
+
+
+
+\## Getting Started
+
+
+
+\### Prerequisites
+
+
+
 \- Python
 
-\- Streamlit
+\- Git
 
 \- Ollama
 
-\- Qwen 2.5
 
-\- HTML and CSS
 
-\- JSON
-
-\- Git and GitHub
+\### Installation
 
 
 
-\## Installation
-
-
-
-\### 1. Clone the repository
+Clone the repository:
 
 
 
@@ -102,7 +136,7 @@ cd humanwrite-ai
 
 
 
-\### 2. Create a virtual environment
+Create a virtual environment:
 
 
 
@@ -126,7 +160,7 @@ Activate the environment on Windows:
 
 
 
-\### 3. Install dependencies
+Install dependencies:
 
 
 
@@ -138,19 +172,11 @@ pip install -r requirements.txt
 
 
 
-\### 4. Install Ollama
+Install Ollama from https://ollama.com/
 
 
 
-Download Ollama from:
-
-
-
-https://ollama.com/
-
-
-
-\### 5. Download the AI models
+Download the AI models:
 
 
 
@@ -164,7 +190,7 @@ ollama pull qwen2.5:3b
 
 
 
-\### 6. Run the application
+Launch the application:
 
 
 
@@ -184,15 +210,11 @@ Open http://localhost:8501 in your browser.
 
 
 
-HumanWrite AI uses local AI models through Ollama.
-
-Text generation does not require a paid cloud AI API.
+AI processing takes place locally through Ollama.
 
 
 
-Writing history is stored locally in an unencrypted
-
-JSON file and can be disabled or cleared by the user.
+Writing history is stored locally in an unencrypted JSON file. Users can disable history saving or clear previous results.
 
 
 
@@ -200,15 +222,13 @@ JSON file and can be disabled or cleared by the user.
 
 
 
-\- AI-generated results may contain inaccuracies.
+\- AI-generated text may contain inaccuracies.
 
-\- Processing speed depends on available hardware.
+\- Performance depends on available hardware.
 
-\- Text difference does not measure AI detection
+\- Text difference is not an AI detection score.
 
-&#x20; or writing quality.
-
-\- The application currently runs locally.
+\- Public deployment is not currently available.
 
 
 
@@ -216,17 +236,19 @@ JSON file and can be disabled or cleared by the user.
 
 
 
-\- \[x] Core writing assistant
+\- \[x] Core application
 
 \- \[x] Local AI integration
 
 \- \[x] Advanced writing tools
 
-\- \[x] Minimalist user interface
+\- \[x] Minimalist interface
 
 \- \[x] Multiple AI models
 
-\- \[x] Real-time text generation
+\- \[x] Real-time generation
+
+\- \[x] GitHub publication
 
 \- \[ ] Comprehensive testing
 
@@ -234,21 +256,19 @@ JSON file and can be disabled or cleared by the user.
 
 
 
-\## Project Status
-
-
-
-Version 4.0 - Working local prototype.
-
-
-
 \## Author
 
 
 
-Developed by TranQuyHaiDo with AI-assisted development
+Developed by \*\*TranQuyHaiDo\*\* with AI-assisted development as part of a software engineering learning journey.
 
-as part of a software engineering learning journey.
+
+
+\---
+
+
+
+HumanWrite AI | Version 4.0
 
 
 
