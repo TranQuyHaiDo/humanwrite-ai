@@ -1,12 +1,17 @@
-
-import streamlit as st
-import ollama
-import time
 import json
-
-from pathlib import Path
+import os
+import time
 from datetime import datetime
 from difflib import SequenceMatcher
+from pathlib import Path
+
+import ollama
+import streamlit as st
+
+try:
+    from google import genai
+except ImportError:
+    genai = None
 
 
 # ==========================================
@@ -21,6 +26,7 @@ st.set_page_config(
 )
 
 VERSION = "4.0"
+GEMINI_MODEL = "gemini-2.5-flash"
 
 HISTORY_FILE = (
     Path(__file__).resolve().parent / "history.json"
@@ -110,6 +116,27 @@ TONES = {
         "professional language."
     )
 }
+
+
+# ==========================================
+# CLOUD API HELPER
+# ==========================================
+
+def get_gemini_api_key():
+
+    try:
+        if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
+            return str(st.secrets["GEMINI_API_KEY"]).strip()
+    except Exception:
+        pass
+
+    env_key = os.getenv("GEMINI_API_KEY", "").strip()
+    return env_key or None
+
+
+def has_cloud_gemini():
+
+    return bool(get_gemini_api_key()) and (genai is not None)
 
 
 # ==========================================
@@ -569,7 +596,7 @@ def get_token_limit(text, mode):
 
 
 # ==========================================
-# STREAMING AI ENGINE
+# STREAMING AI ENGINE (CLOUD GEMINI + LOCAL OLLAMA)
 # ==========================================
 
 def generate_text(
@@ -588,6 +615,50 @@ def generate_text(
         strength,
         retry
     )
+
+    api_key = get_gemini_api_key()
+    start_ts = time.perf_counter()
+
+    if api_key:
+
+        if genai is None:
+            raise RuntimeError(
+                "Package 'google-genai' is not installed. Add 'google-genai' to requirements.txt."
+            )
+
+        client = genai.Client(api_key=api_key)
+        stream = client.models.generate_content_stream(
+            model=GEMINI_MODEL,
+            contents=f"{prompt}\n\nText to process:\n{text}",
+            config={
+                "temperature": get_temperature(mode, strength),
+                "top_p": 0.9,
+                "max_output_tokens": get_token_limit(text, mode),
+            },
+        )
+
+        full_text = ""
+        last_update = time.perf_counter()
+
+        for chunk in stream:
+            piece = getattr(chunk, "text", None) or ""
+            full_text += piece
+            now = time.perf_counter()
+            if now - last_update >= 0.08:
+                output_placeholder.text(full_text + " |")
+                last_update = now
+
+        output_placeholder.text(full_text)
+        elapsed_sec = max(0.01, time.perf_counter() - start_ts)
+        approx_tokens = max(1, len(full_text.split())) if full_text.strip() else 0
+        tokens_per_second = approx_tokens / elapsed_sec if approx_tokens else 0.0
+
+        return (
+            full_text.strip(),
+            approx_tokens,
+            tokens_per_second,
+            False
+        )
 
     response = ollama.chat(
 
@@ -796,7 +867,7 @@ with st.sidebar:
     st.write("Qwen 2.5 - 3B")
 
     st.caption(
-        "Local processing | No API fees"
+        f"Cloud Gemini ({GEMINI_MODEL}) when GEMINI_API_KEY is set | Local Ollama fallback"
     )
 
     st.divider()
@@ -853,12 +924,14 @@ model_choice = st.radio(
     label_visibility="collapsed"
 )
 
-selected_model = MODELS[model_choice]
+active_engine_label = (
+    GEMINI_MODEL if get_gemini_api_key() else MODELS[model_choice]
+)
 
 st.caption(
     MODEL_DESCRIPTIONS[model_choice]
     + " | "
-    + selected_model
+    + active_engine_label
 )
 
 st.divider()
@@ -1032,7 +1105,7 @@ if generate:
         try:
 
             status_placeholder.info(
-                f"Generating with {selected_model}..."
+                f"Generating with {active_engine_label}..."
             )
 
             start = time.perf_counter()
@@ -1052,7 +1125,7 @@ if generate:
 
                 strength,
 
-                selected_model,
+                selected_model if (selected_model := MODELS[model_choice]) else MODELS[model_choice],
 
                 output_placeholder
             )
@@ -1094,7 +1167,7 @@ if generate:
 
                     strength,
 
-                    selected_model,
+                    MODELS[model_choice],
 
                     output_placeholder,
 
@@ -1146,7 +1219,7 @@ if generate:
 
                 s.last_mode = mode
 
-                s.last_model = selected_model
+                s.last_model = active_engine_label
 
                 if truncated:
 
@@ -1171,7 +1244,7 @@ if generate:
 
                         "strength": strength,
 
-                        "model": selected_model,
+                        "model": active_engine_label,
 
                         "model_choice": model_choice,
 
@@ -1216,8 +1289,8 @@ if generate:
             )
 
             st.info(
-                "Make sure Ollama is running "
-                "and both Qwen models are installed."
+                "If running on Streamlit Cloud, set GEMINI_API_KEY in Secrets. "
+                "If running locally without an API key, make sure Ollama is running."
             )
 
 
@@ -1369,7 +1442,7 @@ if s.result:
 st.divider()
 
 st.caption(
-    "PRIVATE BY DESIGN | POWERED BY LOCAL AI"
+    "PRIVATE BY DESIGN | CLOUD GEMINI OR LOCAL OLLAMA"
 )
 
 st.caption(
