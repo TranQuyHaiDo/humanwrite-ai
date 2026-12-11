@@ -39,4 +39,3 @@ urllib3==2.8.0
 uvicorn==0.55.0
 watchdog==7.1.1
 websockets==17.4
-GEMINI_API_KEY = "AIza..."
