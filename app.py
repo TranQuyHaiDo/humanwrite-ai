@@ -599,14 +599,15 @@ def get_token_limit(text, mode):
 # STREAMING AI ENGINE (CLOUD GEMINI + LOCAL OLLAMA)
 # ==========================================
 
-def generate_text(
+def generate_with_provider(
     text,
     mode,
     tone,
     strength,
     model,
     output_placeholder,
-    retry=False
+    retry=False,
+    use_gemini=False
 ):
 
     prompt = build_prompt(
@@ -619,7 +620,19 @@ def generate_text(
     api_key = get_gemini_api_key()
     start_ts = time.perf_counter()
 
-    if api_key:
+    api_key = get_gemini_api_key()
+    start_ts = time.perf_counter()
+
+    if use_gemini:
+        if not api_key:
+            raise RuntimeError("Missing Gemini API key.")
+
+        if genai is None:
+            raise RuntimeError(
+                "Package 'google-genai' is not installed."
+            )
+
+        client = genai.Client(api_key=api_key)
 
         if genai is None:
             raise RuntimeError(
@@ -769,21 +782,52 @@ def generate_text(
 # ==========================================
 # TEXT DIFFERENCE
 # ==========================================
+def generate_text(
+    text,
+    mode,
+    tone,
+    strength,
+    model,
+    output_placeholder,
+    retry=False
+):
+    try:
+        result = generate_with_provider(
+            text, mode, tone, strength,
+            model, output_placeholder,
+            retry=retry,
+            use_gemini=False
+        )
+
+        if not result[0]:
+            raise RuntimeError("Ollama returned an empty response.")
+
+        st.session_state.actual_engine = model
+        return result
+
+    except Exception:
+        output_placeholder.empty()
+        st.toast("Ollama unavailable. Switching to Gemini.")
+
+        result = generate_with_provider(
+            text, mode, tone, strength,
+            model, output_placeholder,
+            retry=retry,
+            use_gemini=True
+        )
+
+        st.session_state.actual_engine = GEMINI_MODEL
+        return result
+
 
 def calculate_difference(original, result):
-
     similarity = SequenceMatcher(
-
         None,
-
         original.strip().lower(),
-
         result.strip().lower()
-
     ).ratio()
 
     return (1 - similarity) * 100
-
 
 # ==========================================
 # SIDEBAR
