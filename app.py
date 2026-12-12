@@ -26,7 +26,7 @@ st.set_page_config(
 )
 
 VERSION = "4.0"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 HISTORY_FILE = (
     Path(__file__).resolve().parent / "history.json"
