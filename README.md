@@ -148,8 +148,7 @@ Private writing history and local Python environments are excluded from the GitH
 
 ## Author
 
-Developed by **TranQuyHaiDo** with AI-assisted development as part of a software engineering learning journey.
-
+Developed by **TranQuyHaiDo** and use AI to enhance HumanWriteAI more feature, quality and beautiful.
 ---
 
 HumanWrite AI | Version 4.0
