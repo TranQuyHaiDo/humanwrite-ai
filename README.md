@@ -148,7 +148,7 @@ Private writing history and local Python environments are excluded from the GitH
 
 ## Author
 
-Developed by **TranQuyHaiDo** and use AI to enhance HumanWriteAI more feature, quality and beautiful.
+Developed by **TranQuyHaiDo** with using AI to enhance HumanWriteAI more functionality, quality and beautiful.
 
 ---
 
